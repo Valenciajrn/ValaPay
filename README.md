@@ -6,6 +6,8 @@ An interactive demo of money moving on the Stellar network: send, swap, and cash
 
 This repo is the Stellar Payments Demo website — an interactive demo of money moving on Stellar: create a testnet wallet in the browser, send a real testnet payment, try a path-payment swap, and walk through an anchor cash-out step by step.
 
+<img src="logo.jpg" alt="Northlight logo" width="200">
+
 Built by Northlight.
 
 ## What it does
