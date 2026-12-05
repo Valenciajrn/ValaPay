@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Stellar Payments Demo — Send, Swap & Cash Out on Testnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@12.3.0/dist/stellar-sdk.min.js"></script>
+<style>
+:root{--bg:#F4F6F9;--surface:#fff;--surface2:#EEF2F7;--ink:#0B1526;--muted:#5B6B84;--line:#DCE3EC;--navy:#0B1526;--teal:#00A896;--teal2:#E6F7F4;--blue:#1466E6;--amber:#B77900;--amberBg:#FFF6DE;--green:#0A7A42;--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#070D1A;--surface:#0E1930;--surface2:#13223F;--ink:#EDF2F9;--muted:#9AA9C2;--line:#233354;--teal2:#0B2E2A;--amberBg:#2A220E}}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--blue)}button,input,select{font:inherit;min-height:44px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:.82em;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+.hero{background:var(--navy);color:#fff;padding:36px 0 30px;margin-bottom:22px}
+.hero .wrap{padding-bottom:0}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#7DD3C8;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:.98;letter-spacing:-.03em;margin:.35rem 0 .7rem;max-width:700px}
+h1 em{font-style:normal;color:#2DD4BF}
+.lede{color:#C7D2E6;max-width:640px;font-size:1.05rem}
+.livepill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:8px 12px;border-radius:999px;font-size:.85rem;margin-top:16px}
+.dot{width:9px;height:9px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 0 5px rgba(45,212,191,.18)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2{margin:0 0 6px;font-size:1.25rem;letter-spacing:-.02em}.card h3{margin:0 0 8px}
+.sub{color:var(--muted);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:1.35rem;display:block}.stat span{color:var(--muted);font-size:.82rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+label{font-size:.85rem;font-weight:600;display:block;margin:14px 0 6px}input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{width:100%;border:0;border-radius:999px;background:var(--teal);color:#fff;font-weight:700;padding:13px 18px;cursor:pointer;margin-top:16px}.btn.secondary{background:var(--navy)}.btn:disabled{opacity:.55}
+.steps{margin-top:18px;display:grid;gap:0}.step{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.step i{width:30px;height:30px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-style:normal;font-weight:700;flex-shrink:0}.step.done i{background:var(--teal);color:#fff}.step.active i{background:var(--amberBg);color:var(--amber);border:1px solid #E8C86A}
+.receipt{background:var(--teal2);border:1px solid #A7E8DD;border-radius:12px;padding:14px;margin-top:16px;display:none}
+.feed{font-size:.88rem}.tx{padding:11px 0;border-top:1px solid var(--line)}.tx:first-of-type{border-top:0}
+.badge{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--surface2);padding:4px 7px;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}th{border-top:0;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.progress{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:12px}.progress b{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.notice{background:var(--amberBg);border:1px solid #EAD48A;border-radius:12px;padding:12px 14px;font-size:.9rem}
+footer{color:var(--muted);font-size:.88rem;margin-top:28px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}.kv:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Stellar Testnet · No real money</div>
+<h1>Watch money move on Stellar — <em>send, swap, cash out.</em></h1>
+<p class="lede">Create a real testnet wallet, fund it from Friendbot, and send a real testnet payment. Then try a path-payment swap and walk through an anchor cash-out — every step tied to a ledger you can verify on the explorer.</p>
+<div class="livepill"><span class="dot"></span><span id="liveLedger">Connecting to Horizon testnet…</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="stats">
+<div class="stat"><b>~5 sec</b><span>Typical ledger close time</span></div>
+<div class="stat"><b>0.00001 XLM</b><span>Base fee per operation (100 stroops)</span></div>
+<div class="stat"><b id="statLedger">—</b><span>Latest testnet ledger (live)</span></div>
+<div class="stat"><b id="statOps">—</b><span>Ops in latest ledger</span></div>
+</div>
+
+<div class="grid">
+<section class="card">
+<h2>1 · Your testnet wallet</h2>
+<p class="sub">This generates a fresh keypair in your browser and funds it with test XLM from Friendbot — Stellar's free testnet faucet. The secret key never leaves this page and is never saved.</p>
+<button class="btn secondary" id="fundBtn">✦ &nbsp;Create &amp; fund a testnet wallet (10,000 test XLM)</button>
+<div id="walletBox" style="display:none;margin-top:16px">
+<div class="kv"><span>Public key</span><span class="mono" id="pubKey"></span></div>
+<div class="kv"><span>Balance</span><b id="balance">—</b></div>
+<div class="kv"><span>Status</span><span class="badge" id="walletStatus">Funded on testnet</span></div>
+<p class="sub">Keep this tab open — the wallet lives only in this session. Open the account on <a id="acctLink" href="#" target="_blank" rel="noopener">Stellar Expert (testnet)</a>.</p>
+</div>
+<div id="walletMsg" class="sub" style="margin-top:10px"></div>
+
+<div class="tabs" role="tablist">
+<button class="tab active" data-tab="send">Send</button>
+<button class="tab" data-tab="swap">Swap</button>
+<button class="tab" data-tab="cash">Cash out</button>
+</div>
+
+<!-- SEND -->
+<div id="panel-send">
+<h3>Send a payment</h3>
+<p class="sub">A classic Stellar payment operation. If you funded a wallet above, this submits a <b>real transaction</b> to testnet. Without a wallet, it runs as a guided simulation using the live ledger number.</p>
+<div class="row"><div><label>Amount (XLM)</label><input id="sendAmt" type="number" value="25" min="0.0000001" step="any"></div>
+<div><label>Memo (optional)</label><input id="sendMemo" value="Hello Stellar" maxlength="28"></div></div>
+<label>Destination (a fresh demo address is generated for you — edit if you have your own testnet address)</label>
+<input id="sendDest" class="mono">
+<button class="btn" id="sendBtn">Send payment →</button>
+<div class="progress"><b id="sendProg"></b></div>
+<div class="steps" id="sendSteps"></div>
+<div class="receipt" id="sendReceipt"></div>
+</div>
+
+<!-- SWAP -->
+<div id="panel-swap" style="display:none">
+<h3>Swap with a path payment</h3>
+<p class="sub">Stellar can convert as it sends: the sender pays one asset, the receiver gets another, and the network finds a path through order books. Rates below are illustrative demo rates for testnet — the mechanics and fee are real.</p>
+<div class="row"><div><label>You send</label><input id="swapAmt" type="number" value="100"></div><div><label>Asset pair</label><select id="swapPair"><option value="0.118">XLM → USDC · 0.118</option><option value="0.109">XLM → EURC · 0.109</option><option value="8.47">USDC → XLM · 8.47</option></select></div></div>
+<div class="kv" style="margin-top:12px"><span>Receiver gets (est.)</span><b id="swapOut">11.80</b></div>
+<div class="kv"><span>Slippage protection (0.5%)</span><span id="swapMin">11.74 minimum</span></div>
+<div class="kv"><span>Network fee</span><span>0.00001 XLM</span></div>
+<button class="btn" id="swapBtn">Run path-payment demo →</button>
+<div class="steps" id="swapSteps"></div>
+<div class="receipt" id="swapReceipt"></div>
+</div>
+
+<!-- CASH -->
+<div id="panel-cash" style="display:none">
+<h3>Cash out through an anchor</h3>
+<p class="sub">Anchors are the on/off ramps: they take Stellar assets and pay out local currency (bank, mobile money, or cash pickup). This walks the SEP-24 style flow — no real anchor is contacted.</p>
+<label>Amount to cash out (USDC)</label><input id="cashAmt" type="number" value="50">
+<div class="kv" style="margin-top:10px"><span>Anchor fee (1%)</span><b id="cashFee">$0.50</b></div>
+<div class="kv"><span>You receive</span><b id="cashOut">$49.50 USD</b></div>
+<div class="kv"><span>Method</span><span>Bank transfer · 1 business day (typical anchor terms vary)</span></div>
+<button class="btn" id="cashBtn">Walk through cash-out →</button>
+<div class="steps" id="cashSteps"></div>
+<div class="receipt" id="cashReceipt"></div>
+</div>
+</section>
+
+<aside>
+<div class="card feed">
+<h2>Live testnet activity</h2>
+<p class="sub">Real transactions closing right now on Stellar testnet, pulled from Horizon. Tap a hash to verify it.</p>
+<div id="feed">Loading recent transactions…</div>
+<button class="btn secondary" id="refreshFeed">Refresh feed</button>
+<p class="sub" style="margin-top:10px">Source: <a href="https://horizon-testnet.stellar.org" target="_blank" rel="noopener">horizon-testnet.stellar.org</a> · Explorer: <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener">stellar.expert/testnet</a></p>
+</div>
+<div class="card" style="margin-top:18px">
+<h2>Why this feels different</h2>
+<table><tr><th></th><th>Stellar</th><th>Typical international wire</th></tr>
+<tr><td>Settlement</td><td>~5 seconds</td><td>1–5 business days</td></tr>
+<tr><td>Network fee</td><td>0.00001 XLM / op</td><td>Often $15–$45 + FX markup</td></tr>
+<tr><td>Hours</td><td>24 / 7</td><td>Banking hours, cut-offs</td></tr>
+<tr><td>Proof</td><td>Public ledger + hash</td><td>Reference number, opaque hops</td></tr></table>
+<p class="sub">Comparison is general and illustrative — bank fees and times vary by provider and corridor. Anchor and exchange fees apply on top of the network fee for swaps and cash-outs.</p>
+</div>
+<div class="notice" style="margin-top:18px"><strong>Testnet only.</strong> Test XLM has no value. Never send real funds to a testnet address, and never paste a real secret key into any demo — this page never asks for one.</div>
+</aside>
+</div>
+
+<section class="card" style="margin-top:18px">
+<h2>How a payment actually travels</h2>
+<div class="row" style="grid-template-columns:repeat(4,1fr)" id="howRow">
+<div><b>1. Build</b><p class="sub">Your app creates a transaction envelope with the payment, memo, and fee, using the sender's current sequence number.</p></div>
+<div><b>2. Sign</b><p class="sub">The sender's keypair signs it. No intermediary can alter it after signing without invalidating the signature.</p></div>
+<div><b>3. Consensus</b><p class="sub">Validators agree via the Stellar Consensus Protocol and the ledger closes — about every 5 seconds.</p></div>
+<div><b>4. Final</b><p class="sub">Once in a closed ledger, the payment is final and publicly verifiable by its transaction hash, forever.</p></div>
+</div>
+</section>
+
+<footer>
+<p>Built as a standalone Stellar Payments Demo — one of four separate Stellar / Soroban sites. Sources: <a href="https://developers.stellar.org" target="_blank" rel="noopener">developers.stellar.org</a> · <a href="https://horizon-testnet.stellar.org" target="_blank" rel="noopener">Horizon testnet API</a> · <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener">Stellar Expert</a>. Live ledger and transaction data above is fetched at open from Horizon testnet; if the network is unreachable, the demo still runs in simulation mode and says so.</p>
+</footer>
+</main>
+
+<script>
+var HORIZON='https://horizon-testnet.stellar.org';
+var latestLedger=null, wallet=null;
+function $(id){return document.getElementById(id)}
+function short(s){return s?s.slice(0,8)+'…'+s.slice(-8):''}
+function randHash(){var h='';for(var i=0;i<64;i++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];return h}
+function renderSteps(el,steps,active,done){el.innerHTML=steps.map(function(s,i){var c=i<done?'done':(i===active?'active':'');var icon=i<done?'✓':(i+1);return '<div class="step '+c+'"><i>'+icon+'</i><div><b>'+s[0]+'</b><br><span class="sub">'+s[1]+'</span></div></div>'}).join('')}
+function runSteps(el,steps,progEl,doneFn){var i=0;renderSteps(el,steps,0,-1);var t=setInterval(function(){i++;if(progEl)progEl.style.width=Math.min(100,(i/steps.length)*100)+'%';renderSteps(el,steps,i,i);if(i>=steps.length){clearInterval(t);doneFn&&doneFn()}},900)}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});b.classList.add('active');['send','swap','cash'].forEach(function(k){$('panel-'+k).style.display=k===b.dataset.tab?'block':'none'})}});
+
+// Live ledger + feed
+function loadLive(){
+ fetch(HORIZON+'/ledgers?order=desc&limit=1').then(function(r){return r.json()}).then(function(j){var l=j._embedded.records[0];latestLedger=parseInt(l.sequence);$('liveLedger').textContent='Live · Ledger #'+latestLedger.toLocaleString()+' closed '+new Date(l.closed_at).toLocaleTimeString();$('statLedger').textContent='#'+latestLedger.toLocaleString();$('statOps').textContent=l.successful_transaction_count+' tx · '+l.operation_count+' ops'}).catch(function(){$('liveLedger').textContent='Horizon unreachable — simulation mode'});
+ fetch(HORIZON+'/transactions?order=desc&limit=6').then(function(r){return r.json()}).then(function(j){$('feed').innerHTML=j._embedded.records.map(function(tx){return '<div class="tx"><a class="mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+tx.hash+'">'+short(tx.hash)+'</a><br><span class="sub">Ledger '+tx.ledger+' · '+tx.operation_count+' op(s) · fee '+(parseInt(tx.fee_charged)/1e7)+' XLM · '+new Date(tx.created_at).toLocaleTimeString()+'</span></div>'}).join('')}).catch(function(){$('feed').textContent='Could not load the live feed right now. Check horizon-testnet.stellar.org directly.'});
+}
+$('refreshFeed').onclick=loadLive; loadLive(); setInterval(loadLive,20000);
+
+// Wallet: real keypair + Friendbot
+// Valid StrKey fallback (used only when the SDK CDN is unreachable): version byte + 32 random bytes + CRC16-XModem, base32-encoded — a real, checksummed G… address.
+function crc16(buf){var crc=0x0000;for(var i=0;i<buf.length;i++){crc^=buf[i]<<8;for(var j=0;j<8;j++){crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}}return crc}
+function base32(bytes){var alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',out='',bits=0,val=0;for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;while(bits>=5){out+=alpha[(val>>(bits-5))&31];bits-=5}}if(bits>0)out+=alpha[(val<<(5-bits))&31];return out}
+function randomGAddress(){var payload=new Uint8Array(35);payload[0]=48;var raw=new Uint8Array(32);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(raw);else{for(var i=0;i<32;i++)raw[i]=Math.floor(Math.random()*256)}payload.set(raw,1);var crc=crc16(payload.slice(0,33));payload[33]=crc&0xFF;payload[34]=(crc>>8)&0xFF;return base32(payload)}
+function genDest(){ if(window.StellarSdk && StellarSdk.Keypair){$('sendDest').value=StellarSdk.Keypair.random().publicKey()} else {$('sendDest').value=randomGAddress()} }
+genDest();
+$('fundBtn').onclick=function(){
+ $('walletMsg').textContent='Creating keypair and requesting Friendbot funding…'; $('fundBtn').disabled=true;
+ try{
+  var kp=StellarSdk.Keypair.random(); wallet=kp;
+  fetch('https://friendbot.stellar.org/?addr='+encodeURIComponent(kp.publicKey())).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){
+   return fetch(HORIZON+'/accounts/'+kp.publicKey()).then(function(r){return r.json()})
+  }).then(function(acct){var bal=acct.balances.filter(function(b){return b.asset_type==='native'})[0];$('walletBox').style.display='block';$('pubKey').textContent=kp.publicKey();$('balance').textContent=parseFloat(bal.balance).toLocaleString()+' XLM (test)';$('acctLink').href='https://stellar.expert/explorer/testnet/account/'+kp.publicKey();$('walletMsg').textContent='Funded. You can now send a real testnet payment below.'}).catch(function(){$('walletMsg').textContent='Friendbot did not confirm funding. Testnet faucets are sometimes rate-limited — try again in a minute, or use the Send demo in simulation mode.'});
+ }catch(e){$('walletMsg').textContent='Stellar SDK did not load, so a wallet cannot be created here. The Send demo will run in simulation mode.'}
+ $('fundBtn').disabled=false;
+};
+
+// Send
+$('sendBtn').onclick=function(){
+ var amt=parseFloat($('sendAmt').value)||0, dest=$('sendDest').value.trim();
+ var destOk = window.StellarSdk && StellarSdk.StrKey ? StellarSdk.StrKey.isValidEd25519PublicKey(dest) : /^G[A-Z2-7]{55}$/.test(dest);
+ if(amt<=0||!destOk){$('sendReceipt').style.display='block';$('sendReceipt').innerHTML='<b>Check the form</b><br><span class="sub">Enter an amount above zero and a valid Stellar address — 56 characters, starting with G, using only A–Z and 2–7, with a valid checksum.</span>';return}
+ var steps=[['Build transaction','Payment of '+amt+' XLM · memo “'+($('sendMemo').value||'—')+'” · fee 0.00001 XLM'],['Sign with sender keypair','Signature added in-browser; secret key never leaves this page'],['Submit to Horizon testnet', wallet?'Submitting your real transaction…':'Simulation — no wallet funded, nothing is submitted'],['Ledger closes','Waiting for the next ledger close (~5 seconds)'],['Confirmed','Balance moves; hash is publicly verifiable']];
+ $('sendReceipt').style.display='none'; $('sendProg').style.width='4%';
+ if(wallet && window.StellarSdk){
+   renderSteps($('sendSteps'),steps,2,2);
+   var server=new StellarSdk.Horizon.Server(HORIZON);
+   server.loadAccount(dest).then(function(){return false}).catch(function(){return true}).then(function(destIsNew){
+   return server.loadAccount(wallet.publicKey()).then(function(acct){
+     var op = destIsNew ? StellarSdk.Operation.createAccount({destination:dest,startingBalance:String(Math.max(amt,1))}) : StellarSdk.Operation.payment({destination:dest,asset:StellarSdk.Asset.native(),amount:String(amt)});
+     var tx=new StellarSdk.TransactionBuilder(acct,{fee:'100',networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(op).addMemo(StellarSdk.Memo.text(($('sendMemo').value||'').slice(0,28))).setTimeout(60).build();
+     tx.sign(wallet); return server.submitTransaction(tx);
+   })} ).then(function(res){
+     $('sendProg').style.width='100%'; renderSteps($('sendSteps'),steps,99,99);
+     $('sendReceipt').style.display='block'; $('sendReceipt').innerHTML='<b>✓ Real testnet payment confirmed</b><br>Hash: <a class="mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+res.hash+'">'+res.hash+'</a><br><span class="sub">Ledger '+res.ledger+' · '+amt+' XLM sent · fee 0.00001 XLM</span>';
+     fetch(HORIZON+'/accounts/'+wallet.publicKey()).then(function(r){return r.json()}).then(function(a){var b=a.balances.filter(function(x){return x.asset_type==='native'})[0]; if(b)$('balance').textContent=parseFloat(b.balance).toLocaleString()+' XLM (test)'});
+   }).catch(function(e){var msg=(e&&e.response&&e.response.data&&e.response.data.extras&&e.response.data.extras.result_codes)?JSON.stringify(e.response.data.extras.result_codes):'Submission failed. New destinations are handled automatically with a Create Account operation, so check the amount and try again in a moment.';$('sendReceipt').style.display='block';$('sendReceipt').innerHTML='<b>Testnet submission did not complete</b><br><span class="sub">'+msg+'</span>'});
+ } else {
+   runSteps($('sendSteps'),steps,$('sendProg'),function(){var h=randHash();$('sendReceipt').style.display='block';$('sendReceipt').innerHTML='<b>Simulation complete — no transaction was submitted</b><br><span class="sub">Fund a wallet above to send for real. Simulated hash: </span><span class="mono">'+h+'</span><br><span class="sub">Would settle in ledger #'+(latestLedger? (latestLedger+1).toLocaleString():'next')+' · '+amt+' XLM · fee 0.00001 XLM</span>'});
+ }
+};
+
+// Swap calc
+function swapCalc(){var a=parseFloat($('swapAmt').value)||0,r=parseFloat($('swapPair').value);var out=a*r;$('swapOut').textContent=out.toFixed(2);$('swapMin').textContent=(out*0.995).toFixed(2)+' minimum'}
+$('swapAmt').oninput=swapCalc;$('swapPair').onchange=swapCalc;swapCalc();
+$('swapBtn').onclick=function(){var steps=[['Find the best path','Horizon checks order books and liquidity pools for XLM → destination asset'],['Lock the minimum','Strict-send: you fix what you send; the receiver gets at least the slippage-protected minimum'],['Atomic settlement','Conversion and delivery happen in one transaction — both legs or neither'],['Received','Destination asset lands in the receiver wallet in the same ledger close']];runSteps($('swapSteps'),steps,null,function(){$('swapReceipt').style.display='block';$('swapReceipt').innerHTML='<b>Demo swap complete (simulated)</b><br><span class="sub">Sent '+($('swapAmt').value)+' · received ≈ '+$('swapOut').textContent+' · fee 0.00001 XLM · demo rates, testnet mechanics.</span>'})};
+
+// Cash calc + walkthrough
+function cashCalc(){var a=parseFloat($('cashAmt').value)||0;$('cashFee').textContent='$'+(a*0.01).toFixed(2);$('cashOut').textContent='$'+(a*0.99).toFixed(2)+' USD'}
+$('cashAmt').oninput=cashCalc;cashCalc();
+$('cashBtn').onclick=function(){var steps=[['Start withdrawal','You open the anchor flow (SEP-24) and choose bank transfer'],['Send USDC to the anchor','A normal Stellar payment with a memo tying it to your withdrawal'],['Anchor verifies & converts','Anchor receives the asset, checks your KYC with them, and queues the fiat payout'],['Fiat lands','Bank credit arrives on the anchor\u2019s stated timeline — the on-chain leg took seconds; the banking leg is the slow part']];runSteps($('cashSteps'),steps,null,function(){$('cashReceipt').style.display='block';$('cashReceipt').innerHTML='<b>Walkthrough complete</b><br><span class="sub">You would receive '+$('cashOut').textContent+' after the illustrative 1% anchor fee. Real anchor fees, limits and timelines differ — always check the anchor\u2019s own terms before a real cash-out.</span>'})};
+</script>
+</body>
+</html>
