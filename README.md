@@ -2,6 +2,10 @@
 
 An interactive demo of money moving on the Stellar network: send, swap, and cash out.
 
+## About
+
+This repo is the Stellar Payments Demo website. It's for anyone who wants to see how money moves on Stellar: create a testnet wallet in the browser, send a real testnet payment, try a path-payment swap, and walk through an anchor cash-out step by step.
+
 ## What it does
 
 - Create and Friendbot-fund a real Stellar testnet wallet in the browser
@@ -13,20 +17,28 @@ An interactive demo of money moving on the Stellar network: send, swap, and cash
 
 When Horizon, Friendbot, or the SDK CDN are unreachable, the demo falls back to a clearly-labeled simulation mode.
 
-## Setup
+## Deploy
 
-### View the site
+This site is a single static file, so any static host works — no build step, no server.
 
-Open `index.html` in any modern browser — no build step, no install. The live features (testnet wallet, real payments, live ledger panel) need an internet connection.
-
-### Host it with GitHub Pages (free)
+### GitHub Pages (free)
 
 1. On GitHub, open this repo → **Settings** → **Pages**.
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Choose branch **main** and folder **/ (root)**, then **Save**.
 4. After a minute or two, the site is live at `https://silver257-web.github.io/stellar-payments-demo/`.
 
-### Run it locally
+### Vercel (free)
+
+Import this repo at [vercel.com/new](https://vercel.com/new) — no framework preset or build command needed. Vercel gives it a live URL automatically.
+
+### Netlify (free)
+
+Drag the repo folder onto [app.netlify.com/drop](https://app.netlify.com/drop), or import the repo — no build command needed.
+
+## Run it locally
+
+Open `index.html` in any modern browser, or serve it with:
 
 ```bash
 git clone https://github.com/silver257-web/stellar-payments-demo.git
@@ -34,7 +46,7 @@ cd stellar-payments-demo
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 in your browser.
+Then open http://localhost:8000 in your browser. The live features (testnet wallet, real payments, live ledger panel) need an internet connection.
 
 ## Part of the Stellar Soroban Hub set
 
