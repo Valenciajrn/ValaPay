@@ -6,10 +6,6 @@ Watch money move on Stellar — for real. Create a testnet wallet in your browse
 
 The Stellar Payments Demo is a hands-on tour of payments on Stellar, using the real testnet all the way through. You create a wallet in the browser and Friendbot funds it; you send a real testnet payment through the Stellar SDK (with automatic Create Account for brand-new destinations); you try a path-payment swap with a slippage calculator; and you walk through an anchor cash-out with a fee calculator. A live panel shows the latest ledger and recent transactions from Horizon testnet, with links to Stellar Expert so every payment can be checked. If Horizon, Friendbot, or the SDK CDN can't be reached, the page says so plainly — nothing is faked or simulated. The escrow half of the story is the `payments-escrow` contract: a sender funds a payment for a recipient with a release time, the recipient claims it only at or after that time, and the sender can take it back only before it. The contract is in this repo as source code; it has not been deployed, so there is no contract address yet.
 
-<img src="frontend/assets/logo.jpg" alt="Northlight logo" width="200">
-
-Built by Northlight.
-
 ## What it does
 
 - Create and Friendbot-fund a real Stellar testnet wallet in the browser
@@ -75,3 +71,5 @@ Copy `.env.example` to `.env` and fill in the values (network, Horizon and Sorob
 - Raincover
 - Encore
 - Mutual
+
+Built by Northlight.
