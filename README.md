@@ -52,6 +52,30 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000 in your browser. The live features (testnet wallet, real payments, live ledger panel) need an internet connection.
 
+## Contracts (Rust)
+
+The `contracts/` directory holds the source for an EscrowedPayment Soroban
+contract (`payments-escrow`): a sender funds a payment in a Stellar token
+for a recipient with a release time. The recipient can claim it only at or
+after the release time (`release`); the sender can take it back only before
+that time (`refund`). Funds move with real token transfers, and every
+payment emits created / released / refunded events.
+
+Run the tests with:
+
+```bash
+cd contracts && cargo test
+```
+
+The contract is included as source only and is **not yet deployed** — there
+is no contract address for it anywhere in this repo.
+
+## Environment
+
+Copy `.env.example` to `.env` and fill in the values (network, Horizon and
+Soroban RPC URLs, and `CONTRACT_ID` once the contract is deployed). `.env`
+is gitignored and must never be committed.
+
 ## Part of the Stellar Soroban Hub set
 
 - Soroban Playground

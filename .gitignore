@@ -1,0 +1,6 @@
+# Secrets / local config — never commit a real .env
+.env
+
+# Rust build output
+target/
+test_snapshots/
